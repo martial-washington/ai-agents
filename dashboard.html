@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supply Chain Operations Dashboard</title>
+  <style>
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f6fb;
+      margin: 0;
+      color: #1f2937;
+    }
+    header {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: white;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+    header p {
+      margin: 12px auto 0;
+      max-width: 680px;
+      opacity: 0.85;
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 24px auto 40px;
+      padding: 0 24px;
+    }
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+    .summary-grid {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .panel {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.06);
+    }
+    .panel h2 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+    }
+    .metric strong {
+      font-size: 2rem;
+      display: block;
+      line-height: 1;
+    }
+    .metric small {
+      color: #64748b;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .chip-low { background: rgba(16, 185, 129, 0.12); color: #047857; }
+    .chip-medium { background: rgba(234, 179, 8, 0.12); color: #b45309; }
+    .chip-high { background: rgba(239, 68, 68, 0.12); color: #b91c1c; }
+    .table-wrapper {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      min-width: 700px;
+    }
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    th {
+      color: #475569;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .footer {
+      text-align: center;
+      color: #64748b;
+      margin-top: 30px;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 720px) {
+      header { padding: 24px 16px; }
+      .container { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Supply Chain Operations Dashboard</h1>
+    <p>Monitor procurement risk, logistics delays, supplier performance, and funding health for your supply chain agents.</p>
+  </header>
+  <main class="container">
+    <section class="grid summary-grid">
+      <article class="panel">
+        <h2>Open Procurement Risks</h2>
+        <div class="metric">
+          <div>
+            <strong id="procurement-risk-count">12</strong>
+            <small>Issues needing review</small>
+          </div>
+          <span class="status-chip chip-high">High risk</span>
+        </div>
+      </article>
+      <article class="panel">
+        <h2>Logistics Delay Alerts</h2>
+        <div class="metric">
+          <div>
+            <strong id="delay-alert-count">5</strong>
+            <small>Shipments at risk</small>
+          </div>
+          <span class="status-chip chip-medium">Monitor</span>
+        </div>
+      </article>
+      <article class="panel">
+        <h2>Funding Coverage</h2>
+        <div class="metric">
+          <div>
+            <strong id="funding-coverage">78%</strong>
+            <small>Procurements funded</small>
+          </div>
+          <span class="status-chip chip-low">Stable</span>
+        </div>
+      </article>
+      <article class="panel">
+        <h2>Supplier Performance</h2>
+        <div class="metric">
+          <div>
+            <strong id="supplier-score">82</strong>
+            <small>Composite quality score</small>
+          </div>
+          <span class="status-chip chip-medium">Needs attention</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Procurement Risk Overview</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Requirement</th>
+              <th>Vendor</th>
+              <th>Status</th>
+              <th>Risk</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="procurement-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Logistics Delay Watchlist</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Shipment</th>
+              <th>Carrier</th>
+              <th>ETA</th>
+              <th>Status</th>
+              <th>Follow-up</th>
+            </tr>
+          </thead>
+          <tbody id="logistics-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Agent Summary</h2>
+      <p>Current custom agents active in this workspace:</p>
+      <ul>
+        <li><strong>Supply Chain Orchestrator Agent</strong> — Procurement, logistics, inventory and risk analysis.</li>
+        <li><strong>Logistics Delay Agent</strong> — Shipment monitoring, delay identification, and escalation guidance.</li>
+        <li><strong>Procurement Agent</strong> — Procurement risk tracking, funding validation, and action recommendations.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">Open this file in a browser to view the dashboard. Update the sample data in the HTML file as needed.</footer>
+
+  <script>
+    const procurementData = [
+      { id: 'REQ-1021', vendor: 'Acme Supplies', status: 'Pending documentation', risk: 'High', action: 'Collect missing compliance attachments' },
+      { id: 'REQ-1047', vendor: 'Blue Horizon', status: 'Awaiting funding', risk: 'Medium', action: 'Confirm JN funding source' },
+      { id: 'REQ-1100', vendor: 'NorthStar Logistics', status: 'Late approval', risk: 'High', action: 'Escalate to procurement owner' },
+      { id: 'REQ-1114', vendor: 'Delta Electronics', status: 'Ready to order', risk: 'Low', action: 'Release PO upon signoff' }
+    ];
+
+    const logisticsData = [
+      { shipment: 'SHIP-7642', carrier: 'FedEx', eta: '2026-05-18', status: 'At risk', followUp: 'Confirm customs clearance' },
+      { shipment: 'SHIP-7701', carrier: 'Maersk', eta: '2026-05-21', status: 'Delayed', followUp: 'Rebook inland pickup' },
+      { shipment: 'SHIP-7810', carrier: 'DHL', eta: '2026-05-16', status: 'On track', followUp: 'Monitor POD receipt' },
+      { shipment: 'SHIP-7833', carrier: 'UPS', eta: '2026-05-19', status: 'At risk', followUp: 'Request updated ETD' }
+    ];
+
+    const procurementTable = document.getElementById('procurement-table');
+    procurementData.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.id}</td>
+        <td>${row.vendor}</td>
+        <td>${row.status}</td>
+        <td>${row.risk}</td>
+        <td>${row.action}</td>
+      `;
+      procurementTable.appendChild(tr);
+    });
+
+    const logisticsTable = document.getElementById('logistics-table');
+    logisticsData.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.shipment}</td>
+        <td>${row.carrier}</td>
+        <td>${row.eta}</td>
+        <td>${row.status}</td>
+        <td>${row.followUp}</td>
+      `;
+      logisticsTable.appendChild(tr);
+    });
+  </script>
+</body>
+</html>
